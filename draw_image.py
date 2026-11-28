@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """news-image-20261127: broadsheet front page of Friday 27 November 2026.
 
-Draws 36 verified stories (4 numeral-led leads, 12 mid stories, 20 ALSO items),
-a numbers strip, a UTC timeline, a world map with numbered pins and a DATE
-CHECK footer. Deterministic: no randomness, no timestamps, no network.
+v2 full-day refresh: same 36-story v5 formula; mid 14 and ALSO 33-36
+swapped for verified daytime headlines (Iraq, Canary Islands, Russian
+flotilla, OpenAI v Apple, Puig/Artessence). Draws 36 verified stories
+(4 numeral-led leads, 12 mid stories, 20 ALSO items), a numbers strip,
+a UTC timeline, a world map with numbered pins and a DATE CHECK footer.
+Deterministic: no randomness, no timestamps, no network.
 """
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -104,7 +107,7 @@ MIDS = [
     (11, "Tokyo core inflation hits 16-month high; BOJ hike eyed", "OFFICIAL", "Reuters"),
     (12, "Hasina's planned return puts Bangladesh on edge", "REPORTED", "BBC"),
     (13, "Ukraine minister: 'no intention' of spreading war to Libya", "OFFICIAL", "Arab News"),
-    (14, "Trump unsure if Putin will attend G20 in Miami", "REPORTED", "Arab News"),
+    (14, "Trump backs Iraq PM's crackdown on $100bn oil smuggling", "CONFIRMED", "Reuters"),
     (15, "JERA in talks with Anthropic, Meta on data centres", "REPORTED", "Nikkei"),
     (16, "NHS warns of 'horrible spike' in flu admissions", "OFFICIAL", "BBC"),
 ]
@@ -126,10 +129,10 @@ ALSO = [
     (30, "Asia's big AI bet on Nvidia — what happens now?"),
     (31, "Iran calls Kuwait drone attack 'suspicious'"),
     (32, "Inside Ukraine's power crisis"),
-    (33, "Ukrainian drones hit Slavyansk-ECO refinery again"),
-    (34, "Israel bombs southern Lebanon; drones over Beirut, Tyre"),
-    (35, "30+ nations urge Moscow to stop using chemical weapons"),
-    (36, "Spain races to stop oil spill after Ibiza tanker capsize"),
+    (33, "8 migrants dead as boat rescued off Canary Islands"),
+    (34, "Russian flotilla bound for Libya turns back after warship sunk"),
+    (35, "OpenAI countersues Apple over trade secrets"),
+    (36, "Puig buys 75% of perfume group Artessence in $1.9bn deal"),
 ]
 
 NUMBERS = [
@@ -138,7 +141,7 @@ NUMBERS = [
     ("$353BN", "JAPAN DEFENCE"),
     ("6", "SENT HOME"),
     ("14", "GUILTY COUNTS"),
-    ("$96.14", "BRENT CRUDE"),
+    ("$100BN", "IRAQ OIL SMUGGLED"),
 ]
 
 TIMELINE = [
@@ -146,12 +149,12 @@ TIMELINE = [
     ("00:43", "Ashes probe widens"),
     ("04:44", "Six North Koreans sent home"),
     ("05:12", "Iran warns on Gulf presence"),
-    ("P.M.", "Black Friday opens in the US"),
+    ("19:22", "Puig's $1.9bn perfume deal"),
 ]
 
 # (label, lon, lat, dx, dy) — dx/dy offset the number label from the pin dot
 PINS = [
-    ("1", 174.8, -41.2, -14, -4),    # Wellington
+    ("1", 174.8, -41.2, -20, -4),    # Wellington (label nudged left: dot sits near the map's right edge)
     ("2·4", 127.0, 37.5, -30, -16),  # Seoul (stories 2 and 4)
     ("3", 139.7, 35.7, 12, -16),    # Tokyo
     ("5", 57.0, 24.0, 10, -4),      # Gulf of Oman
@@ -161,6 +164,8 @@ PINS = [
     ("9", -74.0, 40.7, 10, -4),     # New York
     ("12", 90.4, 23.8, -28, -12),   # Dhaka
     ("20", 121.0, 14.6, 12, 14),    # Manila
+    ("14", 44.4, 33.3, 10, -14),    # Baghdad
+    ("33", -15.6, 28.3, -34, -4),   # Canary Islands
 ]
 
 FOOTER_EXCL = (
@@ -170,7 +175,8 @@ FOOTER_EXCL = (
     "Thu 26 Nov · AFP cyberattack Thu 26 Nov · Myanmar rejects ICJ Thu 26 Nov · "
     "ECB picks Hernández de Cos Thu 26 Nov · EU loan talks fail Thu 26 Nov · "
     "Kuwait attack Thu 26 Nov · Musk SpaceX gift Wed 25 Nov · "
-    "S&P: Nvidia on watch Wed 25 Nov"
+    "S&P: Nvidia on watch Wed 25 Nov · SpaceX 1m satellites Wed 25 Nov · "
+    "Trump–Putin 'pull back' Thu 26 Nov"
 )
 
 # Simplified continent outlines (lon, lat)
